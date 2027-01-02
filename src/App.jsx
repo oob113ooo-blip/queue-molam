@@ -89,17 +89,14 @@ export default function App() {
   async function login(e) {
     e.preventDefault(); setLoginError(""); setBusy(true);
     try {
-      // Username sign-in is handled by a Supabase Edge Function.
-      const { data, error } = await supabase.functions.invoke("login-username", {
-        body: { username: username.trim(), password }
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      if (!data?.access_token || !data?.refresh_token) throw new Error("ระบบเข้าสู่ระบบส่ง token กลับมาไม่ครบ");
-      const { error: setError } = await supabase.auth.setSession({
-        access_token: data.access_token, refresh_token: data.refresh_token
-      });
-      if (setError) throw setError;
+          const rawUser = username.trim().toLowerCase();
+    const email = rawUser.includes("@") ? rawUser : `${rawUser}@queuemolam.local`;
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) throw error;
+
     } catch (err) { setLoginError(err.message || "เข้าสู่ระบบไม่สำเร็จ"); }
     finally { setBusy(false); }
   }
